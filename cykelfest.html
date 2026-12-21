@@ -910,8 +910,9 @@ input[type=text]:focus,input[type=search]:focus,input[type=tel]:focus,input[type
 .form .seg input{position:absolute;opacity:0;pointer-events:none}
 .form .seg small{display:none}
 .form .kindhelp{margin:-6px 0 0}
-.form fieldset.chips legend{float:left;margin:7px 10px 0 0;padding:0}
+.form fieldset.chips legend{float:none;margin:0 0 8px;padding:0} /* the label sits above, like every other field, so the chips wrap in a row on a phone */
 .form fieldset.chips>div{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:480px){.form fieldset.chips label{padding:5px 10px 5px 8px;gap:5px}}
 .form fieldset.chips .help{clear:both;margin-top:6px}
 .form .chips label{position:relative}
 .form .chips label input{position:absolute;opacity:0;pointer-events:none}
@@ -2070,7 +2071,7 @@ function personForm(){
       <label><input type="radio" name="kind" data-form="kind" value="guest" ${isGuest?'checked':''}><span><b>${tr('Guest','Gäst')}</b><small>${guestHelp()}</small></span></label>
     </fieldset><p class="help kindhelp">${isGuest?guestHelp():tr('Has a home and can host','Har ett hem och kan vara värd')}</p>`;
   const hosting=isGuest?'':`<fieldset class="chips"><legend>${tr('Could host','Kan vara värd för')}</legend><div>${S.courses.map(c=>`<label><input type="checkbox" data-opt="${c.id}" ${(f.canHost||[]).includes(c.id)?'checked':''}>${cico(c)}${esc(c.name)}</label>`).join('')}</div>
-      <p class="help">${tr('Tick one to fix it, or several to let Suggest groups choose. Leave blank for any.','Kryssa i en för att låsa den, eller flera så väljer Föreslå grupper. Lämna tomt för vilken som helst.')}</p></fieldset>`;
+      <p class="help">${tr('Tick one to fix it, or several to let Suggest choose. Leave blank for any.','Kryssa i en för att låsa den, eller flera så väljer Föreslå. Lämna tomt för vilken som helst.')}</p></fieldset>`;
   const grp=ed&&S.groups.length&&!mixed()?`<label>${tr('Group','Grupp')}<select data-form="groupId"><option value="">${tr('No group','Ingen grupp')}</option>${S.groups.map(g=>`<option value="${g.id}" ${f.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>`:'';
   const del=isGuest?'delGuest':'delHousehold';
   return `<div class="form${ed?' editing':''}"${ed?` data-eid="${esc(ui.editing)}"`:''}>
