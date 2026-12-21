@@ -138,6 +138,7 @@ textarea{min-height:110px;resize:vertical;font-size:13px}
 #geo{margin-top:6px}
 #geo .cand{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:5px;padding:6px 8px;margin-top:4px;cursor:pointer;font-size:13px}
 #geo .cand:hover{border-color:var(--action)}
+#geo .cand .sub{color:var(--muted)}
 #geo .ok{color:var(--action)}
 #geo .bad{color:var(--danger)}
 .roster{margin-top:var(--s5)}
@@ -1645,7 +1646,7 @@ function drawMap(){
      if(pe&&hero)pe.classList.add('wait'); // Suggest: grey until its group's pen reaches it
      else if(pe&&prevPins&&!prevPins.has(h.id)){pe.classList.add('new');setTimeout(()=>pe.classList.remove('new'),400)}} // only pins added since the last draw settle in
     const c=courseById(h.hostCourseId),g=groupOf(h);
-    m.bindTooltip(`<b>${esc(h.name)}</b><br>${esc(h.address)}<br>${hostLabel(h)}${mixed()?'':'<br>'+(g?esc(g.name):tr('No group','Ingen grupp'))}`,{direction:'top',offset:[0,-16]});
+    m.bindTooltip(`<b>${esc(h.name)}</b><br>${esc(addrIn(h.address))}<br>${hostLabel(h)}${mixed()?'':'<br>'+(g?esc(g.name):tr('No group','Ingen grupp'))}`,{direction:'top',offset:[0,-16]});
     m.on('dragend',e=>{const p=e.target.getLatLng();h.lat=p.lat;h.lng=p.lng;setTimeout(commit,0)});
   });
   const mx=mixed(),wt=mx?3:3.6,op=mx?.8:.92;
@@ -1911,10 +1912,25 @@ const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
 async function geocode(q){
   const b=map.getBounds();
   const vb=S.households.length?`&viewbox=${b.getWest()},${b.getNorth()},${b.getEast()},${b.getSouth()}`:'';
-  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language='+LANG+vb+'&q='+encodeURIComponent(q));
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language='+LANG+vb+'&q='+encodeURIComponent(q));
   if(!r.ok)throw new Error('geocode');
   return r.json();
 }
+// The found address, short enough to read: "Storgatan 5, Lund", not the whole chain to the country.
+const NUM_FIRST=['us','gb','ie','ca','au','nz','fr'];
+function shortAddr(x){
+  const a=x.address||{},road=a.road||a.pedestrian||a.footway||a.path||a.square||a.cycleway;
+  const place=a.city||a.town||a.village||a.hamlet||a.municipality||'';
+  let line=road?(a.house_number?(NUM_FIRST.includes(a.country_code)?a.house_number+' '+road:road+' '+a.house_number):road):'';
+  if(x.name&&x.name!==road&&!a.house_number)line=line?x.name+', '+line:x.name;
+  if(!line)return (x.display_name||'').split(',').slice(0,2).map(s=>s.trim()).join(', ');
+  return place&&place!==line?line+', '+place:line;
+}
+// What tells two matches apart: the district and the postcode.
+// When every host shares the city, the planner leaves it off. Messages and route cards keep it, for maps apps.
+function homeCity(){const cs=new Set(S.households.map(h=>{const i=(h.address||'').lastIndexOf(', ');return i<0?'':h.address.slice(i+2)}));return cs.size===1&&S.households.length>1?[...cs][0]:''}
+const addrIn=a=>{const t=homeCity();return t&&a&&a.endsWith(', '+t)?a.slice(0,-t.length-2):a||''};
+const addrHint=x=>{const a=x.address||{};return [a.suburb||a.city_district||a.quarter,a.postcode].filter(Boolean).join(' · ')};
 
 /* ---------- rendering ---------- */
 const panel=$('#panel');
@@ -2056,8 +2072,8 @@ function renderPanel(){
 function geoStatus(){
   const f=ui.form;
   if(ui.geoMsg)return `<span class="bad">${esc(ui.geoMsg)}</span>`;
-  if(f.lat!=null)return `<button type="button" class="locbtn" data-act="showLoc">${LOC_PIN}<span><b>${f.moved?tr('Moved by hand','Flyttad för hand'):tr('Located','Hittad')}</b>${f.matched?': '+esc(f.matched):''}</span></button> ${tr('It’s the red pin on the map. Drag it to adjust.','Det är den röda nålen på kartan. Dra den för att justera.')}`;
-  const c=ui.candidates.map((x,i)=>`<button class="cand" data-act="pick" data-i="${i}">${ui.candidates.length>1?(i+1)+". ":""}${esc(x.display_name)}</button>`).join('');
+  if(f.lat!=null)return `<button type="button" class="locbtn" data-act="showLoc">${LOC_PIN}<span><b>${f.moved?tr('Moved by hand','Flyttad för hand'):tr('Located','Hittad')}</b></span></button> ${tr('It’s the red pin on the map. Drag it to adjust.','Det är den röda nålen på kartan. Dra den för att justera.')}`;
+  const c=ui.candidates.map((x,i)=>`<button class="cand" data-act="pick" data-i="${i}">${ui.candidates.length>1?(i+1)+". ":""}${esc(shortAddr(x))}${addrHint(x)?` <span class="sub">${esc(addrHint(x))}</span>`:''}</button>`).join('');
   return c?tr('Which address is it?','Vilken adress är det?')+c:tr('Not on the map yet. Press Find address, or save to use the top result.','Inte på kartan än. Tryck på Hitta adress, eller spara för att använda första träffen.');
 }
 function refreshGeo(){const el=$('#geo');if(el)el.innerHTML=geoStatus()}
@@ -2125,7 +2141,7 @@ function householdCard(h){
   return `<article class="person">
     <div class="pmain">
       <div class="pname"><button class="plain" data-act="zoom" data-id="${h.id}" title="${tr('Show on the map','Visa på kartan')}" aria-label="${esc(h.name)}, ${tr('show on the map','visa på kartan')}">${esc(h.name)}</button>${loose?looseTag():''}</div>
-      <div class="pmeta">${esc(h.address)}</div>
+      <div class="pmeta">${esc(addrIn(h.address))}</div>
       <div class="pmeta host">${hostLabel(h)}${gp?' · '+esc(gp.name):''}</div>
       ${h.note?`<div class="pmeta note">${esc(h.note)}</div>`:''}
     </div>
@@ -2563,7 +2579,7 @@ async function saveHousehold(){
     if(!f.address.trim())return formErr('address',tr('Add an address to place them on the map.','Lägg till en adress för att placera dem på kartan.'));
     let r;try{r=await geocode(f.address)}catch{ui.geoMsg=GEO_DOWN;refreshGeo();return}
     if(!r.length){ui.geoMsg=NO_MATCH;refreshGeo();return}
-    f.lat=+r[0].lat;f.lng=+r[0].lon;f.matched=r[0].display_name;
+    f.lat=+r[0].lat;f.lng=+r[0].lon;f.address=shortAddr(r[0]);f.matched=f.address;
   }
   const ticked=tickedCourses(f);
   const prevH=ui.editing?S.households.find(h=>h.id===ui.editing):null,oldHost=prevH?courseById(prevH.hostCourseId):null;
@@ -2606,7 +2622,7 @@ async function bulkAdd(){
     const wanted=(courseName||'').split('/').map(t=>S.courses.find(c=>c.name.toLowerCase()===t.trim().toLowerCase())).filter(Boolean);
     try{
       const r=await geocode(address);
-      if(r.length){S.households.push({id:uid(),name:name||address.split(',')[0],address,lat:+r[0].lat,lng:+r[0].lon,hostCourseId:wanted.length===1?wanted[0].id:'',canHost:wanted.length>1?wanted.map(c=>c.id):[],courseAuto:false,groupId:null,note:''});added++}
+      if(r.length){S.households.push({id:uid(),name:name||address.split(',')[0],address:shortAddr(r[0]),lat:+r[0].lat,lng:+r[0].lon,hostCourseId:wanted.length===1?wanted[0].id:'',canHost:wanted.length>1?wanted.map(c=>c.id):[],courseAuto:false,groupId:null,note:''});added++}
       else failed.push(rows[i]);
     }catch{failed.push(rows[i])}
     if(i<rows.length-1)await sleep(1100);
@@ -2638,10 +2654,10 @@ function parkFailed(lines){ // addresses we could not place go to "Add many at o
 async function importSignup(p){
   if(p.guest){const x={id:uid(),name:p.name,groupId:null,note:p.note||'',src:p.id};S.guests.push(x);return x}
   const {ids}=resolveCourses(p);
-  let lat=p.lat,lng=p.lng;
-  if(lat==null){try{const g=await geocode(p.address);if(g.length){lat=+g[0].lat;lng=+g[0].lon}}catch{}}
+  let lat=p.lat,lng=p.lng,address=p.address;
+  if(lat==null){try{const g=await geocode(p.address);if(g.length){lat=+g[0].lat;lng=+g[0].lon;address=shortAddr(g[0])}}catch{}}
   if(lat==null)return null;
-  const h={id:uid(),name:p.name,address:p.address,lat,lng,hostCourseId:ids.length===1?ids[0]:'',canHost:ids.length>1?ids:[],courseAuto:false,groupId:null,note:p.note||'',src:p.id};
+  const h={id:uid(),name:p.name,address,lat,lng,hostCourseId:ids.length===1?ids[0]:'',canHost:ids.length>1?ids:[],courseAuto:false,groupId:null,note:p.note||'',src:p.id};
   S.households.push(h);return h;
 }
 
@@ -3194,7 +3210,7 @@ function hostNotes(){
 function act(a,d){
   switch(a){
     case 'find':return doFind();
-    case 'pick':{const c=ui.candidates[+d.i];if(!c)return;const f=ui.form;f.lat=+c.lat;f.lng=+c.lon;f.matched=c.display_name;ui.candidates=[];refreshGeo();showPreview();flyTo(f.lat,f.lng,16);return}
+    case 'pick':{const c=ui.candidates[+d.i];if(!c)return;const f=ui.form;f.lat=+c.lat;f.lng=+c.lon;f.address=f.matched=shortAddr(c);{const el=$('[data-form=address]');if(el)el.value=f.address}ui.candidates=[];refreshGeo();showPreview();flyTo(f.lat,f.lng,16);return}
     case 'save':return ui.form.kind==='guest'?saveGuest():saveHousehold();
     case 'cancelEdit':{const id=ui.editing,k=ui.form.kind;resetForm();
       if(id)ui.focus=`[data-act=${k==='guest'?'editGuest':'editHousehold'}][data-id="${id}"]`;return renderPanel()}
@@ -3449,11 +3465,11 @@ $('#bPrint').addEventListener('click',()=>{$('#more').open=false;print()});
 function printPlan(){
   const head=`<thead><tr><th>${tr('Time','Tid')}</th><th>${tr('Course','Rätt')}</th><th>${tr('Host','Värd')}</th><th>${tr('Address','Adress')}</th></tr></thead>`;
   const mixHead=`<thead><tr><th>${tr('Host','Värd')}</th><th>${tr('Address','Adress')}</th><th>${tr('At the table','Vid bordet')}</th></tr></thead>`;
-  const gs=mixed()?S.courses.map(c=>`<section><h2>${cico(c)} ${esc(c.name)}${c.time?' · '+esc(c.time):''}</h2><table>${mixHead}<tbody>${tablesOf(c).map(h=>`<tr><td>${esc(h.name)}</td><td>${esc(h.address||'')}</td><td>${esc(atTable(h,c).filter(p=>p!==h).map(p=>p.name).join(', '))}</td></tr>`).join('')}</tbody></table></section>`).join(''):S.groups.map((g,i)=>{
+  const gs=mixed()?S.courses.map(c=>`<section><h2>${cico(c)} ${esc(c.name)}${c.time?' · '+esc(c.time):''}</h2><table>${mixHead}<tbody>${tablesOf(c).map(h=>`<tr><td>${esc(h.name)}</td><td>${esc(addrIn(h.address))}</td><td>${esc(atTable(h,c).filter(p=>p!==h).map(p=>p.name).join(', '))}</td></tr>`).join('')}</tbody></table></section>`).join(''):S.groups.map((g,i)=>{
     const rows=S.courses.map(c=>{const h=slotHost(g,c),skip=g.over[c.id]==='-';
-      return `<tr><td class="t">${esc(c.time||'')}</td><td>${cico(c)} ${esc(c.name)}</td><td>${h?esc(h.name):`<i>${skip?tr('skips this course','hoppar över rätten'):tr('no host yet','ingen värd än')}</i>`}</td><td>${h?esc(h.address||''):''}</td></tr>`}).join('');
+      return `<tr><td class="t">${esc(c.time||'')}</td><td>${cico(c)} ${esc(c.name)}</td><td>${h?esc(h.name):`<i>${skip?tr('skips this course','hoppar över rätten'):tr('no host yet','ingen värd än')}</i>`}</td><td>${h?esc(addrIn(h.address)):''}</td></tr>`}).join('');
     return `<section><h2><span class="pp-n" style="border-color:${gcol(g)}">${i+1}</span>${esc(g.name)}</h2><p>${esc(peopleIn(g).map(p=>p.name).join(', ')||tr('nobody yet','ingen än'))}</p><table>${head}<tbody>${rows}</tbody></table></section>`}).join('');
-  $('#printPlan').innerHTML=`<h1>${esc(S.name||'Cykelfest')}</h1><p class="pp-d">${S.date?esc(fmtDate(S.date)):tr('No date yet','Inget datum än')}</p>${gs||`<p>${tr('No groups yet. Make them on the Groups tab.','Inga grupper än. Gör dem under fliken Grupper.')}</p>`}`;
+  $('#printPlan').innerHTML=`<h1>${esc(S.name||'Cykelfest')}</h1><p class="pp-d">${S.date?esc(fmtDate(S.date)):tr('No date yet','Inget datum än')}${homeCity()?' · '+esc(homeCity()):''}</p>${gs||`<p>${tr('No groups yet. Make them on the Groups tab.','Inga grupper än. Gör dem under fliken Grupper.')}</p>`}`;
 }
 addEventListener('beforeprint',()=>{if(guestMode||document.body.classList.contains('printing-cards'))return;printPlan();document.body.classList.add('printing-plan')});
 addEventListener('afterprint',()=>{document.body.classList.remove('printing-plan');$('#printPlan').innerHTML=''});
