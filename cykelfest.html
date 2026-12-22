@@ -257,13 +257,6 @@ dialog:not([open])::backdrop{background-color:rgba(21,38,46,0)}
 .send .sech+h3{margin-top:0}
 .send h3+.help{margin-top:var(--s1)}
 .send .warn{margin:var(--s1) 0 0}
-.ctblock{margin-top:var(--s4)}
-.ctblock h4{margin:0;font-size:13px;font-weight:600}
-.ctblock .contact{margin-top:var(--s2)}
-.ctblock .help{margin-top:var(--s2)}
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s3)}
-.contact label{margin:0}
-@media (max-width:480px){.contact{grid-template-columns:1fr}}
 #cards{display:none}
 #cardView{min-height:100%;padding:20px 12px 40px;background:var(--bg,#FFF7EA)}
 .rc{--ink:#15262E;--cream:#FFF7EA;
@@ -281,6 +274,7 @@ dialog:not([open])::backdrop{background-color:rgba(21,38,46,0)}
 .rc-sum{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .rc-crow{font-size:13.5px;font-weight:600;margin-top:4px!important;opacity:.8}
 .rc-who{font-size:14px;margin-top:12px!important}.rc-who b{font-weight:800;flex:none}
+.rc-one{display:flex;gap:5px;align-items:baseline;min-height:28px}
 .rc-who summary{display:flex;gap:5px;align-items:baseline;cursor:pointer;list-style:none;min-height:28px}.rc-who summary::-webkit-details-marker{display:none}
 .rc-who summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-who[open] summary span{white-space:normal}
 .rc-who summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-left:2px;opacity:.7}.rc-who[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
@@ -311,8 +305,6 @@ a.rc-where .rc-addr{text-decoration:underline;text-decoration-thickness:1.5px;te
 .rc-leave{font-weight:600;opacity:.85}
 .rc-ic{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rc-ic .f{fill:var(--peach)}.rc-ic .k{fill:currentColor}
 .rc-foot{margin-top:24px!important;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.rc-help{font-size:14.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px}
-.rc-help a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 13px;border:2px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:2px 2px 0 var(--ink);font-weight:800;font-size:15px;text-decoration:none}.rc-help svg{width:17px;height:17px}
 .rc-bye{font-weight:600;font-size:14px;opacity:.75;margin-top:6px!important}
 .rc-qr{display:none}
 .rc-share{position:absolute;top:8px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--cream);color:var(--ink);font:inherit;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
@@ -363,7 +355,6 @@ a.rc-where .rc-addr{text-decoration:underline;text-decoration-thickness:1.5px;te
   .rc[data-many] .rc-addr{font-size:16px}
   .rc[data-many] .rc-walk{padding-block:2px 6px}
   .rc-foot{grid-area:foot;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;margin-top:18px!important}
-  .rc-help a{min-height:0;box-shadow:none}
   .rc-qr{display:flex;align-items:center;gap:10px;max-width:64mm;font-size:12px;font-weight:700;line-height:1.3}
   .rc-qr svg{flex:none;width:34mm;height:34mm}
 }
@@ -392,7 +383,8 @@ a.rc-where .rc-addr{text-decoration:underline;text-decoration-thickness:1.5px;te
   #panel{order:4;flex:1;overflow:visible;padding:var(--s4) max(16px,env(safe-area-inset-right)) var(--s5) max(16px,env(safe-area-inset-left))}
   .saved{order:5;padding:var(--s2) max(16px,env(safe-area-inset-left)) calc(var(--s2) + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   body:not([data-showmap]) #map,body[data-mapoff] #map{display:none}
-  body[data-showmap] #bMap{display:inline-flex}
+  #bMap{display:inline-flex;visibility:hidden} /* keeps its place on tabs without a map, so the header does not jump */
+  body[data-showmap] #bMap{visibility:visible}
   #bMap[aria-pressed=false]{color:var(--muted)}
 }
 @media (pointer:coarse){
@@ -611,7 +603,6 @@ dialog h2{font-size:20px}
 .rc-map{border-block-width:2px}
 /* the route card's tiles are toned and grained by an SVG filter in cardMap(); print gets the plain tiles */
 @media print{.rc-tiles{filter:none}}
-.rc-help a,.rc-share,.rc-go,.rc-acts button{border-radius:0;box-shadow:none}
 .rc-note{border-radius:0;background:var(--held)}
 #rcShare{border:0;border-radius:0;background:var(--card);box-shadow:0 30px 60px rgba(0,0,0,.45)}
 .rc-sq{border-radius:0}
@@ -633,9 +624,9 @@ dialog h2{font-size:20px}
 :root{--inkrule-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='360'%3E%3Cfilter id='i' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .04' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1' xChannelSelector='R'/%3E%3CfeGaussianBlur stdDeviation='.22'/%3E%3C/filter%3E%3Crect x='1.2' width='2.6' height='360' fill='%231E1C19' filter='url(%23i)'/%3E%3C/svg%3E")}
 .rc a,.rc button,#rcShare button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* ink controls press like the planner's buttons */
-.rc-share,.rc-help a,.rc-acts button,.rc-go,.rc-x{transition:transform var(--d-fast) var(--ease),background-color var(--d-base) var(--ease),color var(--d-base) var(--ease)}
-@media (hover:hover){.rc-share:hover,.rc-help a:hover,.rc-acts button:not(:first-child):hover,a.rc-where:hover .rc-go{background-color:#E4DCC8}.rc-x:hover{background-color:rgba(30,28,25,.06)}}
-.rc-share:active,.rc-help a:active,.rc-acts button:active,.rc-x:active{transform:scale(.96);background-color:#DDD3BC}
+.rc-share,.rc-acts button,.rc-go,.rc-x{transition:transform var(--d-fast) var(--ease),background-color var(--d-base) var(--ease),color var(--d-base) var(--ease)}
+@media (hover:hover){.rc-share:hover,.rc-acts button:not(:first-child):hover,a.rc-where:hover .rc-go{background-color:#E4DCC8}.rc-x:hover{background-color:rgba(30,28,25,.06)}}
+.rc-share:active,.rc-acts button:active,.rc-x:active{transform:scale(.96);background-color:#DDD3BC}
 .rc-acts button:first-child:active{background-color:#000}
 /* the address is the directions link: its pencilled underline is inked in while pressed, the square presses */
 a.rc-where .rc-addr{transition:text-decoration-color var(--d-fast) var(--ease)}
@@ -652,6 +643,9 @@ button.rc-badge:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 .rc-badge .rc-ic{transition:opacity var(--d-base) var(--ease)}
 .rc-tick{position:absolute;left:-2px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);fill:none;stroke:var(--pen);stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none;overflow:visible}
 .rc-stop.done .rc-tick{opacity:1}
+/* an empty box on the badge says it can be ticked; the pen tick replaces it */
+.rc-box{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border:2px solid var(--ink);border-radius:4px;background:var(--cream);transition:opacity var(--d-base) var(--ease)}
+.rc-stop.done .rc-box{opacity:0}
 .rc-stop.done .rc-badge .rc-ic{opacity:.3}
 .rc-stop.done .rc-body,.rc-stop.done .rc-walk{color:var(--muted)}
 .rc-body,.rc-walk{transition:color var(--d-slow) var(--ease)}
@@ -701,7 +695,7 @@ button.rc-badge:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 /* Guests */
 .gtop{display:flex;gap:10px;align-items:flex-end}
 .gtop input[type=search]{flex:1;min-width:0}
-.gtop .btn svg,.gbar .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gtop .btn svg,.gbar .btn svg,.gmode .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chip .n{font-family:var(--narrow);opacity:.7;font-variant-numeric:tabular-nums}
 .sec>.roster{margin-top:14px;border-top:2px solid var(--ink)}
@@ -721,6 +715,7 @@ button.rc-badge:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 .tray{margin-top:14px;padding:10px 12px;border:1.5px dashed rgba(30,28,25,.5);display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:54px} /* room for a chip, so picking someone up (which adds "Take out of the group") never moves the page */
 .tray .lb{margin-right:4px}
 .hand{font-family:var(--hand);font-size:21px;line-height:1.15;color:var(--pen);margin:8px 0 0}
+.hstack .linkbtn{font:inherit;color:var(--pen);min-height:0;display:inline;padding:4px 0}
 .gsec .group{margin-top:16px;padding-top:10px;border-top:2px solid var(--ink)}
 .gsec .ghead{display:flex;align-items:center;gap:10px}
 .gsec .ghead .gname{flex:1;min-width:0;font-size:16px;font-weight:800;border-bottom-color:transparent}
@@ -749,7 +744,12 @@ body.dragging .group,body.dragging .tray{transition:background-color 120ms var(-
 .tray[data-armed]{border-color:var(--ink)}
 .addg{margin-top:18px}
 /* Mixed tables: one block per course, a dashed outline per table (like a host slot), people as chips */
-.gmode{margin-bottom:6px}
+.gmode{margin-bottom:6px;gap:8px}.gmode .toggle button{white-space:nowrap}
+.gmode .gnl{display:flex;align-items:baseline;gap:6px;margin:0}.gmode .gnl span{font:500 14.5px var(--font);text-transform:none;letter-spacing:0;color:var(--muted)}
+.gmode .btn{display:inline-flex;align-items:center;gap:6px}
+.gmode .gact{display:flex;align-items:center;gap:8px;flex:none}
+.gmode .gnum{width:3.2em;text-align:center;padding-left:2px;padding-right:2px}
+@media (max-width:480px){.gmode .toggle{display:flex;flex:1 1 100%}.gmode .toggle button{flex:1;justify-content:center;text-align:center}.gmode .spacer{display:none}.gmode .gact{flex:1 1 100%}.gmode .gact .btn{flex:1;justify-content:center}} /* a phone: the toggle across, then Suggest across */
 .gsec>.gbar+.fix,.gsec>.help+.gbar{margin-top:10px}
 .mixc .ghead h3{flex:1;min-width:0;margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
 .mixc .ghead h3 .rc-ic.ci{width:18px;height:18px;margin:0}
@@ -972,6 +972,8 @@ body{font-variant-numeric:tabular-nums} /* every count, time and distance lines 
 #toast::after{content:'';position:absolute;left:0;right:0;top:100%;height:7px;background:var(--torn-card) 0 0/100% 100%}
 #toast button{color:var(--pen);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:800}
 #toast button:focus-visible{outline-color:var(--pen)}
+#toast .tx{display:grid;place-items:center;width:32px;height:32px;padding:0;margin-left:-4px;color:var(--muted)}#toast .tx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media (max-width:820px){body.toasting{padding-bottom:76px}body.toasting header.top #bUndo{opacity:0;pointer-events:none}} /* the last row can scroll clear of the note */
 /* a dialog is laid down on the sheet: it settles from slightly above, a little larger */
 dialog{transform:translateY(-10px) scale(1.015)}
 dialog[open]{transform:none}
@@ -1182,6 +1184,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ICON={
+  paste:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M16 4h2a2 2 0 0 1 2 2v4M21 14H11M15 10l-4 4 4 4"/></svg>',
   pencil:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
   eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>',
   shuffle:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h3.5c2 0 3.2-1 4.3-2.6l4.4-6.8C15.3 7 16.5 6 18.5 6H22M2 6h3.5c1.6 0 2.7.6 3.6 1.7M22 18h-3.5c-1.6 0-2.7-.6-3.6-1.7M19 3l3 3-3 3M19 15l3 3-3 3"/></svg>',
@@ -1190,11 +1193,6 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'};
-// The line under the contact fields: shows what the cards will say, so a half-filled contact is never a surprise.
-const ctPreview=()=>{const c=S.contact||{},n=(c.name||'').trim(),t=(c.phone||'').trim();
-  if(t)return tr('Preview: ','Förhandsvisning: ')+tr('Lost or running late?','Vilse eller sena?')+' '+(n?tr(`Call ${n}`,`Ring ${n}`):tr('Call the organizer','Ring arrangören'))+', '+t;
-  if(n)return tr('Add a phone number to show a contact on the cards.','Lägg till ett telefonnummer för att visa en kontakt på korten.');
-  return tr('Shown on every card so a lost group can call you.','Visas på varje kort så att en vilsen grupp kan ringa dig.')};
 // A "⋯" menu: one icon button that holds the rarer actions of a row or section. key = what to refocus after a rebuild.
 const menu=(key,label,items)=>`<details class="more"><summary class="btn ghost small iconbtn" data-menu="${key}" aria-label="${label}" title="${label}">${ICON.dots}</summary><div class="menu">${items}</div></details>`;
 // Route colours are ink-like, so they read on the paper map and in print; each group also gets its own dash, so lines differ without colour.
@@ -1235,11 +1233,16 @@ function toast(msg,undo,ms){
   const s=document.createElement('span');s.textContent=msg;t.append(s);
   undoFn=undo||null;
   if(undo){const b=document.createElement('button');b.type='button';b.textContent=tr('Undo','Ångra');b.onclick=runUndo;t.append(b)}
-  t.classList.remove('re');void t.offsetWidth;t.classList.add('on','re');clearTimeout(toastT);
+  {const x=document.createElement('button');x.type='button';x.className='tx';x.setAttribute('aria-label',tr('Dismiss','Stäng'));x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';x.onclick=()=>{clearTimeout(toastT);hideToast()};t.append(x)}
+  // on a wide screen the note sits over the "Saved here" line under the list, clear of rows, buttons and the map
+  {const sv=$('.saved'),r=sv&&sv.getBoundingClientRect();const docked=r&&r.width&&r.width<innerWidth-60&&r.bottom>innerHeight-40;
+   t.style.left=docked?r.left+r.width/2+'px':'';t.style.bottom=docked?Math.max(6,innerHeight-r.bottom+4)+'px':''}
+  t.classList.remove('re');void t.offsetWidth;t.classList.add('on','re');document.body.classList.add('toasting');clearTimeout(toastT);
   // long messages (usually errors with a way out) stay up long enough to read
-  toastT=setTimeout(()=>{t.classList.remove('on');undoFn=null},ms||Math.max(undo?5000:3000,msg.length*55));
+  toastT=setTimeout(hideToast,ms||Math.max(undo?5000:3000,msg.length*55));
 }
-function runUndo(){const f=undoFn;if(!f)return;undoFn=null;clearTimeout(toastT);$('#toast').classList.remove('on');f()}
+function hideToast(){$('#toast').classList.remove('on');document.body.classList.remove('toasting');undoFn=null}
+function runUndo(){const f=undoFn;if(!f)return;undoFn=null;clearTimeout(toastT);hideToast();f()}
 const fmtWhen=t=>new Date(t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 // The button that started a copy: on success it shows a check and "Copied" for 1.5 s, then returns.
 let copySrc=null;
@@ -1317,7 +1320,6 @@ function normalize(o){
   const mode=o.mode==='mixed'||o.mode==='fixed'?o.mode:empty?'mixed':'fixed';
   return {v:mode==='mixed'?3:2,mode,id:o.id||'',updated:+o.updated||0,name:locDefault(o.name??d.name),date:o.date||'',travel:o.travel==='bike'?'bike':'walk', // plans from before the switch were walked
     courses:(Array.isArray(o.courses)&&o.courses.length?o.courses:d.courses).map(c=>({...c,name:locDefault(c.name),emoji:iconKey(c.emoji,c.name)})),households,groups:groups.map(g=>({...g,name:locDefault(g.name)})),
-    contact:{name:String((o.contact&&o.contact.name)||''),phone:String((o.contact&&o.contact.phone)||'')},
     signup:{url:(o.signup&&o.signup.url)||'',formUrl:(o.signup&&o.signup.formUrl)||'',ignored:(o.signup&&o.signup.ignored)||[]},
     guests:(Array.isArray(o.guests)?o.guests:[]).map(g=>({id:g.id||uid(),name:g.name||tr('Guest','Gäst'),groupId:g.groupId||null,note:g.note||'',src:g.src||'',seat:seatObj(g.seat)}))};
 }
@@ -1622,10 +1624,13 @@ function fetchRoute(kind,ll,as){
     .then(j=>{if(j.code!=='Ok')throw 0;const r=j.routes[0],t=l=>kind===as?l.duration:l.distance/SPEED[as];
       return {coords:r.geometry.coordinates.map(([x,y])=>[y,x]),dist:r.distance,dur:t(r),legs:r.legs.map(l=>({dist:l.distance,dur:t(l)}))}});
 }
+// When both routers just failed, they are given a minute's rest: straight lines come at once instead of after another 16 s wait.
+let routersDown=0;
 function getRoute(pts){
+  if(Date.now()<routersDown)return Promise.resolve(null);
   const ll=pts.map(p=>p.lng.toFixed(5)+','+p.lat.toFixed(5)).join(';'),mode=bike()?'bike':'foot',other=mode==='bike'?'foot':'bike',key=mode+':'+ll;
   if(!routeCache.has(key)){
-    const p=fetchRoute(mode,ll,mode).catch(()=>fetchRoute(other,ll,mode)).catch(()=>{routeCache.delete(key);return null});
+    const p=fetchRoute(mode,ll,mode).catch(()=>fetchRoute(other,ll,mode)).catch(()=>{routeCache.delete(key);routersDown=Date.now()+60000;return null});
     routeCache.set(key,p);
   }
   return routeCache.get(key);
@@ -1635,7 +1640,7 @@ function setSummary(g,html){
   const el=document.getElementById('sum-'+g.id);if(el)el.innerHTML=html;
 }
 function drawMap(){
-  const token=++drawToken;
+  const token=++drawToken;ui.pinSel=null;
   markers.clearLayers();routeLayer.clearLayers();lines.clear();pinOf.clear();routeOf.clear();renderLegend();renderWatch();
   const hero=!!ui.hero&&!reduceMotion;ui.hero=false;
   let seq=hero?new Promise(r=>setTimeout(r,700)):null; // the map settles first, then the groups are drawn in turn
@@ -1648,6 +1653,7 @@ function drawMap(){
     const c=courseById(h.hostCourseId),g=groupOf(h);
     m.bindTooltip(`<b>${esc(h.name)}</b><br>${esc(addrIn(h.address))}<br>${hostLabel(h)}${mixed()?'':'<br>'+(g?esc(g.name):tr('No group','Ingen grupp'))}`,{direction:'top',offset:[0,-16]});
     m.on('dragend',e=>{const p=e.target.getLatLng();h.lat=p.lat;h.lng=p.lng;setTimeout(commit,0)});
+    m.on('click',()=>pinFocus(h));
   });
   const mx=mixed(),wt=mx?3:3.6,op=mx?.8:.92;
   units().forEach(u=>{
@@ -1655,7 +1661,11 @@ function drawMap(){
     if(ui.hidden.has(u.key)){sum(tr('Hidden on the map.','Dold på kartan.'));return}
     if(pts.length<2){sum(tr('Choose hosts for at least two courses to see the route.','Välj värdar för minst två rätter för att se rutten.'));return}
     sum(bike()?tr('Calculating the bike route…','Beräknar cykelvägen…'):tr('Calculating walking route…','Beräknar gångvägen…'));
+    // A slow router: after 3 s a faint straight pencil line stands in, and Suggest's pen stops waiting; the route replaces it when it comes
+    let late=false,tmp=null,lateGo;const lateP=new Promise(r=>lateGo=r);
+    const lateT=setTimeout(()=>{late=true;if(token===drawToken)tmp=L.polyline(pts.map(p=>[p.lat,p.lng]),{color:u.col,weight:2,opacity:.45,dashArray:'2 7',interactive:false}).addTo(routeLayer);lateGo(null)},3000);
     const routeP=getRoute(pts).then(r=>{
+      clearTimeout(lateT);if(tmp){routeLayer.removeLayer(tmp);tmp=null}
       if(token!==drawToken)return null;
       const color=u.col,dashArray=u.dash;let line;
       if(r){
@@ -1673,12 +1683,12 @@ function drawMap(){
       watchTick();
       line.bindTooltip(esc(u.name),{sticky:true}).addTo(routeLayer);
       lines.set(u.key,line);
-      if(hero){const pe=line.getElement();if(pe)pe.style.opacity='0'}
+      if(hero&&!late){const pe=line.getElement();if(pe)pe.style.opacity='0'}
       return line;
     });
     if(hero){panel.querySelector(`article.group[data-gid="${g.id}"]`)?.classList.add('waiting');
       // mixed: one pen per person, each starting half a second after the last, so the evening is drawn in seconds
-      const prev=seq;seq=Promise.all([prev,routeP]).then(([,line])=>{panel.querySelector(`article.group[data-gid="${g.id}"]`)?.classList.remove('waiting');const s=line&&token===drawToken?scribble(u,line,token):null;return s&&mx?Promise.race([s,sleep(450)]):s})}
+      const prev=seq,inTime=Promise.race([routeP,lateP]);seq=Promise.all([prev,inTime]).then(([,line])=>{panel.querySelector(`article.group[data-gid="${g.id}"]`)?.classList.remove('waiting');const s=line&&token===drawToken?scribble(u,line,token):null;return s&&mx?Promise.race([s,sleep(450)]):s})}
   });
   if(hero){seq.then(()=>setTimeout(()=>token===drawToken&&wakeAll(),400));setTimeout(()=>token===drawToken&&wakeAll(),25000)}
 }
@@ -1733,6 +1743,14 @@ function scribble(u,line,token){return new Promise(done=>{
       se.animate([{opacity:.9},{opacity:0}],{duration:900,delay:150,easing:'ease-in',fill:'forwards'}).onfinish=()=>sk.remove()};
     requestAnimationFrame(step)};
 })}
+// Tapping a home shows only the routes through it (everyone who eats there, or its group); tap it again or the map to see all.
+function pinFocus(h){
+  if(ui.pinSel===h.id||!lines.size){ui.pinSel=null;highlight(null);return}
+  const ids=mixed()?everyone().filter(p=>personStops(p).some(x=>x.id===h.id)).map(p=>p.id):[];
+  const key=mixed()?ids.join(','):groupOf(h)?.id;if(!key)return;
+  ui.pinSel=h.id;highlight(key);
+}
+map.on('click',()=>{if(ui.pinSel){ui.pinSel=null;highlight(null)}});
 function highlight(gid){
   gid=gid||ui.only||null;
   if(mixed()){ // gid: a list of person ids (a table, a chip), or null for all
@@ -1909,12 +1927,18 @@ function watchTick(){
 const GEO_DOWN=tr('Address search is not responding. Try again in a minute.','Adressökningen svarar inte. Försök igen om en minut.');
 const COPY_FAIL=tr('Could not copy. Select the text and copy it yourself.','Kunde inte kopiera. Markera texten och kopiera den själv.');
 const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
+// Search where the hosts are first, so a common street name stays in town; the whole map only when that finds nothing.
 async function geocode(q){
-  const b=map.getBounds();
-  const vb=S.households.length?`&viewbox=${b.getWest()},${b.getNorth()},${b.getEast()},${b.getSouth()}`:'';
-  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language='+LANG+vb+'&q='+encodeURIComponent(q));
-  if(!r.ok)throw new Error('geocode');
-  return r.json();
+  const pts=S.households.filter(h=>isFinite(h.lat)&&isFinite(h.lng));
+  const ask=async box=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language='+LANG+box+'&q='+encodeURIComponent(q));if(!r.ok)throw new Error('geocode');return r.json()};
+  if(!pts.length)return ask('');
+  const la=pts.map(h=>h.lat),ln=pts.map(h=>h.lng);
+  const pa=Math.max(.06,(Math.max(...la)-Math.min(...la))*.5),pn=Math.max(.1,(Math.max(...ln)-Math.min(...ln))*.5);
+  const vb=`&viewbox=${Math.min(...ln)-pn},${Math.max(...la)+pa},${Math.max(...ln)+pn},${Math.min(...la)-pa}`;
+  const near=await ask(vb+'&bounded=1');
+  if(near.length)return near;
+  await sleep(1000); // Nominatim asks for at most one search a second
+  return ask(vb);
 }
 // The found address, short enough to read: "Storgatan 5, Lund", not the whole chain to the country.
 const NUM_FIRST=['us','gb','ie','ca','au','nz','fr'];
@@ -2091,7 +2115,7 @@ function personForm(){
   const grp=ed&&S.groups.length&&!mixed()?`<label>${tr('Group','Grupp')}<select data-form="groupId"><option value="">${tr('No group','Ingen grupp')}</option>${S.groups.map(g=>`<option value="${g.id}" ${f.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>`:'';
   const del=isGuest?'delGuest':'delHousehold';
   return `<div class="form${ed?' editing':''}"${ed?` data-eid="${esc(ui.editing)}"`:''}>
-    <div class="fhead"><h3>${ed?(isGuest?tr('Edit guest','Redigera gäst'):tr('Edit host','Redigera värd')):tr('Add a person','Lägg till en person')}</h3>${ed?'':`<button class="btn ghost small" data-act="toggleBulk">${tr('Paste a list','Klistra in en lista')}</button>`}</div>
+    <div class="fhead"><h3>${ed?(isGuest?tr('Edit guest','Redigera gäst'):tr('Edit host','Redigera värd')):tr('Add a person','Lägg till en person')}</h3>${ed?'':`<button class="btn ghost small withicon" data-act="toggleBulk">${ICON.paste}${tr('Paste a list','Klistra in en lista')}</button>`}</div>
     ${kind}
     <div class="fsec">
       <label>${tr('Name','Namn')}<input data-form="name"${errFor(f,'name').attr} value="${esc(f.name)}" placeholder="${isGuest?tr('e.g. Sofia','t.ex. Sofia'):tr('e.g. Anna &amp; Erik','t.ex. Anna &amp; Erik')}">${errFor(f,'name').msg}</label>
@@ -2171,8 +2195,9 @@ function pchip(p,isGuest,tag,inSlot){
 const cntLabel=(h,g)=>[h?plural(h,tr('host','värd'),tr('hosts','värdar')):'',g?plural(g,tr('guest','gäst'),tr('guests','gäster')):''].filter(Boolean).join(', '); // households and guests are counted apart: a household is one stop, whatever its size
 const privateHost=()=>location.protocol==='file:'||PRIV_HOST.test(location.hostname);
 // Mixed tables or fixed groups: one switch, nothing is lost either way.
-const modeBar=()=>`<div class="mode gmode"><span class="lbl" id="gmodeL">${tr('The evening','Kvällen')}</span><span class="toggle" role="group" aria-labelledby="gmodeL">
-  <button type="button" data-act="gmode" data-m="mixed" aria-pressed="${mixed()}">${tr('Mixed tables','Blandade bord')}</button><button type="button" data-act="gmode" data-m="fixed" aria-pressed="${!mixed()}">${tr('Fixed groups','Fasta grupper')}</button></span></div>`;
+// The Groups tab's one row of controls: how the evening runs, and Suggest. Everything else gives way to the tables below.
+const modeBar=(act='')=>`<div class="mode gmode"><span class="toggle" role="group" aria-label="${tr('The evening','Kvällen')}">
+  <button type="button" data-act="gmode" data-m="mixed" aria-pressed="${mixed()}">${tr('Mixed tables','Blandade bord')}</button><button type="button" data-act="gmode" data-m="fixed" aria-pressed="${!mixed()}">${tr('Fixed groups','Fasta grupper')}</button></span>${act?`<span class="spacer"></span><span class="gact">${act}</span>`:''}</div>`;
 // The red sticky note with what to fix, or the pen's "Ready to send".
 function fixNote(ready){
   const fx=fixes(),wasOk=ui.preOk;ui.preOk=!fx.length;
@@ -2189,10 +2214,9 @@ function mixedTab(){
   const k=S.courses.length,N=S.households.length,P=everyone().length;
   if(ui.held&&!everyone().some(p=>p.id===ui.held))ui.held=null;
   const held=ui.held?personById(ui.held):null,hc=held?courseById(ui.heldC):null,heldH=held&&isHousehold(held)?held:null;
-  const top=`${modeBar()}<p class="help">${tr('Each host cooks one course at home. For the other courses everyone eats at another host’s table, with new people each time.','Varje värd lagar en rätt hemma. Till de andra rätterna äter alla hos en annan värd, med nya människor varje gång.')}</p>
-    <div class="gbar"><span class="help" style="margin:0">${tr(`${plural(N,'host','hosts')}, ${plural(S.guests.length,'guest','guests')}, ${plural(k,'course','courses')}`,`${plural(N,'värd','värdar')}, ${plural(S.guests.length,'gäst','gäster')}, ${plural(k,'rätt','rätter')}`)}</span><span class="spacer"></span>
-      <button class="btn${planned()?'':' primary'}" data-act="suggest" title="${tr('Gives everyone a table for each course: short trips, and new people at every table.','Ger alla ett bord till varje rätt: korta vägar och nya människor vid varje bord.')}">${ICON.shuffle}${tr('Suggest tables','Föreslå bord')}</button></div>`;
-  const pre=planned()?fixNote(tr('Ready to send. Everyone has a table for every course.','Redo att skicka. Alla har ett bord till varje rätt.')):'';
+  const top=modeBar(`<button class="btn${planned()?'':' primary'}" data-act="suggest" title="${tr('Gives everyone a table for each course: short trips, and new people at every table.','Ger alla ett bord till varje rätt: korta vägar och nya människor vid varje bord.')}">${ICON.shuffle}${tr('Suggest tables','Föreslå bord')}</button>`)
+    +(planned()?'':`<p class="help">${tr('Each host cooks one course at home. For the other courses everyone eats at another host’s table, with new people each time.','Varje värd lagar en rätt hemma. Till de andra rätterna äter alla hos en annan värd, med nya människor varje gång.')}</p>`);
+  const pre=planned()?fixNote(tr('Ready to send.','Redo att skicka.')):'';
   const hint=planned()?`<p class="hand hstack">${(()=>{const idle=tr('Drag to a table, or onto a course to host it.','Dra till ett bord, eller en rätt att vara värd för.'),
       h=held?(heldH&&S.courses.some(c=>heldH.hostCourseId!==c.id&&hostTier(heldH,c))?tr('Now press a table, or Host at home.','Tryck nu på ett bord, eller Värd hemma.'):tr('Now press a table to sit there.','Tryck nu på ett bord för att sitta där.')):'';
     return `<span${held?' aria-hidden="true" class="off"':''}>${idle}</span><span${held?'':' aria-hidden="true" class="off"'}>${h||idle}</span>`})()}</p>`:'';
@@ -2207,7 +2231,7 @@ function mixedTab(){
     const tray=lost.length||off?`<div class="tray mtray" data-unseat="${c.id}"${held&&hc===c?' data-armed':''}><span class="lb">${tr('No table yet','Inget bord än')}</span>${lost.map(p=>mchip(p,c,false)).join('')}${off?`<button type="button" class="pchip drop" data-act="unseatFrom" data-c="${c.id}">${tr('Take off this table','Ta bort från bordet')}</button>`:''}</div>`:'';
     const hostBtn=heldH&&!hostsHere&&hostTier(heldH,c)?`<button type="button" class="pchip drop mhostto" data-act="hostTo" data-c="${c.id}">${tr(`Host ${esc(c.name)} at home`,`Värd för ${esc(c.name)} hemma`)}</button>`:'';
     return `<article class="group mixc" data-gid="c:${c.id}" data-hostc="${c.id}" aria-labelledby="mh-${c.id}">
-      <div class="ghead"><h3 id="mh-${c.id}">${cico(c)}${esc(c.name)}${c.time?` <span class="mtime">${esc(c.time)}</span>`:''}</h3><span class="ppl">${plural(ts.length,tr('table','bord'),tr('tables','bord'))}</span></div>
+      <div class="ghead"><h3 id="mh-${c.id}">${cico(c)}${esc(c.name)}${c.time?` <span class="mtime">${esc(c.time)}</span>`:''}</h3></div>
       ${hostBtn}${ts.length?`<div class="mtables">${tables}</div>`:`<p class="sempty mnone">${P?tr('Nobody hosts this course yet.','Ingen är värd för den här rätten än.'):''}</p>`}${tray}
     </article>`}).join('');
   return `<section class="sec gsec">${top}${pre}${hint}${courses}</section>`;
@@ -2221,22 +2245,18 @@ function groupsTab(){
   if(ui.held&&![...S.households,...S.guests].some(p=>p.id===ui.held))ui.held=null;
   const holding=!!ui.held,heldHouse=holding&&S.households.find(x=>x.id===ui.held),heldIsHouse=!!heldHouse;
   const hostSpots=heldHouse?S.groups.reduce((n,g)=>n+S.courses.filter(c=>hostTier(heldHouse,c)&&slotHost(g,c)?.id!==heldHouse.id).length,0):0;
-  const auto=`${modeBar()}<div class="gbar">
-      <label class="gn">${tr('Number of groups','Antal grupper')}<input type="number" min="1" max="${N}" data-auto="n" value="${esc(ui.auto.n)}" placeholder="${sug}"></label>
-      <span class="spacer"></span>
-      <button class="btn${S.groups.length?'':' primary'}" data-act="suggest" title="${tr('Puts neighbours together and picks hosts for short routes.','Sätter grannar ihop och väljer värdar för korta rutter.')}">${ICON.shuffle}${tr('Suggest groups','Föreslå grupper')}</button>
-    </div>
-    <p class="help">${tr(`Suggested: ${plural(sug,'group','groups')} for ${plural(N,'host','hosts')}. Each group stays together all evening.`,`Förslag: ${plural(sug,'grupp','grupper')} för ${plural(N,'värd','värdar')}. Varje grupp håller ihop hela kvällen.`)}</p>
-`;
-  const tray=S.groups.length?`<div class="tray" data-drop="" ${holding?'data-armed':''}>
+  const auto=modeBar(`<label class="gnl"><input type="number" class="gnum" min="1" max="${N}" data-auto="n" value="${esc(ui.auto.n)}" placeholder="${sug}" aria-label="${tr(`Number of groups (${sug} suggested)`,`Antal grupper (${sug} föreslås)`)}"><span aria-hidden="true">${tr('groups','grupper')}</span></label>
+      <button class="btn${S.groups.length?'':' primary'}" data-act="suggest" title="${tr('Puts neighbours together and picks hosts for short routes.','Sätter grannar ihop och väljer värdar för korta rutter.')}">${ICON.shuffle}${tr('Suggest','Föreslå')}</button>`)
+    +(S.groups.length?'':`<p class="help">${tr(`Each group stays together all evening. For ${plural(N,'host','hosts')}, ${plural(sug,'group','groups')} is a good fit.`,`Varje grupp håller ihop hela kvällen. För ${plural(N,'värd','värdar')} passar ${plural(sug,'grupp','grupper')} bra.`)}</p>`);
+  const out=`<button type="button" class="linkbtn" data-act="dropTo" data-id="">${tr('Take out of the group','Ta ur gruppen')}</button>`;
+  const tray=!S.groups.length?'':(loose.length?`<div class="tray" data-drop="" ${holding?'data-armed':''}>
       <span class="lb">${tr('Not placed yet','Inte placerade än')}</span>
       ${loose.map(([p,g])=>pchip(p,g)).join('')}
-      ${!loose.length&&!holding?`<span class="help" style="margin:0">${tr('Everyone is in a group.','Alla är i en grupp.')}</span>`:''}
       ${holding&&!loose.some(([p])=>p.id===ui.held)?`<button type="button" class="pchip drop" data-act="dropTo" data-id="">${tr('Take out of the group','Ta ur gruppen')}</button>`:''}
-    </div>
+    </div>`:'')+`
     <p class="hand hstack">${(()=>{ // both hints share one cell, so the line is as tall as the taller one and picking someone up never moves the page
       const idle=tr('Drag onto a course to host, or a group to move.','Dra till en rätt för att bli värd, eller en grupp.'),held=holding&&!(heldIsHouse&&hostSpots)?tr('Now press a group to join.','Tryck nu på en grupp att gå med i.'):tr('Now press a course to host, or a group to join.','Tryck nu på en rätt för att bli värd, eller en grupp.');
-      return `<span${holding?' aria-hidden="true" class="off"':''}>${idle}</span><span${holding?'':' aria-hidden="true" class="off"'}>${held}</span>`})()}</p>`:'';
+      return `<span${holding?' aria-hidden="true" class="off"':''}>${idle}</span><span${holding?'':' aria-hidden="true" class="off"'}>${held}${loose.length?'':' '+out}</span>`})()}</p>`;
   const cards=S.groups.map((g,gi)=>{
     const ms=members(g),gs=guestsIn(g);
     const heldH=holding?S.households.find(x=>x.id===ui.held):null;
@@ -2264,7 +2284,7 @@ function groupsTab(){
       <div class="sum" id="sum-${g.id}">${ui.sums[g.id]||''}</div>
       </article>`;
   }).join('');
-  const pre=!S.groups.length?'':fixNote(tr(`Ready to send. Every group has ${plural(k,'host','hosts')}.`,`Redo att skicka. Varje grupp har ${plural(k,'värd','värdar')}.`));
+  const pre=!S.groups.length?'':fixNote(tr('Ready to send.','Redo att skicka.'));
   return `<section class="sec gsec">${auto}${pre}${tray}
     ${cards||`<p class="empty">${tr('No groups yet. Suggest groups, or add an empty one.','Inga grupper än. Föreslå grupper, eller lägg till en tom.')}</p>`}
     <button class="btn ghost small addg" data-act="addGroup">${tr('+ Add an empty group','+ Lägg till en tom grupp')}</button></section>`;
@@ -2297,12 +2317,6 @@ function sendTab(){
     <p class="help">${mixed()?tr('One card per person, with their own route and who is at each table. Copy a link and send it.','Ett kort per person, med den egna rutten och vilka som sitter vid varje bord. Kopiera en länk och skicka den.'):tr('One card per group. Copy a link and send it.','Ett kort per grupp. Kopiera en länk och skicka den.')}</p>
     ${block}
     ${privateHost()?`<p class="warn">${tr('Links work on phones once this file is online.','Länkarna fungerar i mobilen när filen ligger på nätet.')}</p>`:''}
-    <div class="ctblock"><h4>${tr('Contact on every card','Kontakt på varje kort')}</h4>
-    <div class="contact">
-      <label>${tr('Contact name','Kontaktnamn')} <span class="opt">${tr('optional','valfritt')}</span><input data-ct="name" value="${esc(S.contact.name)}" placeholder="${tr('e.g. Kim','t.ex. Kim')}"></label>
-      <label>${tr('Phone number','Telefonnummer')} <span class="opt">${tr('optional','valfritt')}</span><input type="tel" data-ct="phone" value="${esc(S.contact.phone)}" placeholder="070-123 45 67"></label>
-    </div>
-    <p class="help" id="ctPreview" aria-live="polite">${esc(ctPreview())}</p></div>
     <div class="cardlist">${us.map(u=>{const g={id:u.key,name:u.name},n=u.p?u.stops.map(h=>h===u.p?tr('home','hemma'):h.name):peopleIn(u.g).map(p=>p.name);return `<div class="cardrow" style="--c:${u.col}">${lineSvg(u.col,u.dash,28,8)}
       <button type="button" class="who" data-act="cardOpen" data-id="${g.id}" aria-label="${tr(`Open the route card for ${esc(g.name)}`,`Öppna färdkortet för ${esc(g.name)}`)}"><b>${esc(g.name)}</b>${n.length?`<small>${u.p?n.map(esc).join(' → '):n.slice(0,3).map(esc).join(', ')+(n.length>3?tr(` +${n.length-3} more`,` +${n.length-3} till`):'')}</small>`:''}</button>
       <button class="btn ghost small iconbtn" data-act="cardOpen" data-id="${g.id}" title="${tr('Preview','Förhandsvisa')}" aria-label="${tr(`Preview the route card for ${esc(g.name)}`,`Förhandsvisa färdkortet för ${esc(g.name)}`)}">${ICON.eye}</button>
@@ -2872,9 +2886,7 @@ async function cardData(g){ // g: a group, or a person (mixed)
     if(pts[pts.length-1]!==last)pts.push(last);
     let pa=0,pb=0;path=pts.flatMap(([a,b])=>{const A=Math.round(a*1e5),B=Math.round(b*1e5),o=[A-pa,B-pb];pa=A;pb=B;return o});
   }
-  const ct=S.contact||{};
   return {n:S.name||'Cykelfest',d:S.date,g:g.name,c:P?unitCol(P):gcol(g),p:P?[]:peopleIn(g).map(p=>p.name),r:path,...(bike()?{m:'b'}:{}),...(P?{x:1}:{}),
-    ...(ct.name||ct.phone?{o:[ct.name||'',ct.phone||'']}:{}),
     s:rows.map((x,i)=>{
       const l=r&&r.legs[i],nx=rows[i+1];
       return [x.c.emoji,x.c.name,x.c.time||'',x.h.name,x.h.address,+x.h.lat.toFixed(5),+x.h.lng.toFixed(5),x.h.note||'',
@@ -2923,6 +2935,9 @@ function cardSketch(pts,col){
 function cardScribble(root){
   const fig=root.querySelector('.rc-map'),sk=fig&&fig.querySelector('.rc-sk');
   if(reduceMotion||!sk||!sk.animate||!window.IntersectionObserver)return;
+  // the pen draws the route the first time a guest opens their card; after that the map is simply there to read
+  {let h=7;for(const ch of location.hash)h=Math.imul(31,h)+ch.charCodeAt(0)|0;const k='cykelfest:drawn:'+(h>>>0).toString(36);
+   try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch{}}
   const tip=fig.querySelector('.rc-tip'),road=fig.querySelector('.rc-road'),lead=fig.querySelector('.rc-lead'),pins=[...fig.querySelectorAll('.rc-pv')];
   const hold=(el,kf)=>el&&el.animate(kf,{duration:1,fill:'forwards'});
   const held=[hold(road,[{opacity:0}]),hold(lead,[{opacity:0}]),...pins.map(p=>hold(p,[{opacity:0,transform:'scale(.4)'}]))];
@@ -3026,7 +3041,6 @@ const BIKE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke=
 const WARN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>';
 const NOTE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h14v12l-5 5H5z"/><path d="M14 20.5v-5h5"/></svg>';
 const TICK_SVG='<svg class="rc-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'; // Lucide check, in the organizer's pen
-const PHONE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
 function cardHTML(d,opt={}){
   d=d&&typeof d==='object'?d:{};
   const col=/^#[0-9a-f]{6}$/i.test(d.c)?d.c:'#0E5F55';
@@ -3037,7 +3051,7 @@ function cardHTML(d,opt={}){
   // The event name leads; the group's name only labels who is in it.
   const evName=String(d.n||'Cykelfest'),gName=String(d.g||'').trim();
   const day=/^\d{4}-\d{2}-\d{2}$/.test(String(d.d||''))?new Date(d.d+'T12:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}):'';
-  const [oName,oTel]=(Array.isArray(d.o)?d.o:[]).map(String);
+  const [oName]=(Array.isArray(d.o)?d.o:[]).map(String); // older links name the organizer
   const rl=sumLegs(stops.filter(s=>s.leg&&s.leg[0]).map(s=>s.leg)),walk=rl.min,metres=stops.some(s=>s.leg&&s.leg[0])?rl.m:stops.reduce((a,s)=>a+(s.leg?s.leg[1]:0),0);
   const routed=stops.some(s=>s.leg&&s.leg[0]),byBike=d.m==='b',LEG_ICON=byBike?BIKE_ICON:WALK_ICON;
   const nb=t=>t.replace(/(\d{3}) (\d{2})\b/g,'$1\u00a0$2'); // keep a Swedish postcode on one line
@@ -3046,16 +3060,17 @@ function cardHTML(d,opt={}){
   const cityOf=a=>{const p=String(a).split(',').map(x=>x.trim());if(p.length<2)return null;const m=p[p.length-1].match(/^(?:\d{3}\s?\d{2}\s+)?([^\d]+)$/);return m?{city:m[1].trim().toLowerCase(),head:p.slice(0,-1).join(', ')}:null};
   const cs=stops.map(x=>cityOf(x.addr)),sameCity=n>=2&&cs.every(Boolean)&&new Set(cs.map(c=>c.city)).size===1;
   const canGo=s=>!hostOnly&&!s.home&&isFinite(s.lat)&&isFinite(s.lng); // no directions to your own home
-  // "Leave 19:24": the next stop's time minus the walk, only when both are known
+  // "Leave 19:19": the next stop's time minus the ride and 5 minutes to unlock the bike and find the door, only when both are known
   const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t);return m?+m[1]*60+ +m[2]:null};
-  const leave=(s,nx)=>{const a=nx&&hm(nx.time);if(a==null||!s.leg||!s.leg[0])return '';const t=((a-Math.ceil(s.leg[0]/60))%1440+1440)%1440;return `<span class="rc-leave">· ${tr('Leave','Avgå')} ${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</span>`};
+  const LEAVE_SLACK=5;
+  const leave=(s,nx)=>{const a=nx&&hm(nx.time);if(a==null||!s.leg||!s.leg[0])return '';const t=((a-Math.ceil(s.leg[0]/60)-LEAVE_SLACK)%1440+1440)%1440;return `<span class="rc-leave">· ${tr('Leave','Avgå')} ${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</span>`};
   const items=stops.map((s,i)=>{
     const prev=stops.slice(0,i).map(x=>x.time).filter(Boolean).pop();
     const when=s.time?`<span class="rc-time">${esc(s.time)}</span>`
       :`<span class="rc-time open">${prev?tr(`After ${esc(prev)}`,`Efter ${esc(prev)}`):tr('Time not set yet','Ingen tid än')}</span>`;
     // On the live card the badge is the stop's box on the itinerary: a tap ticks it off in pen (cardTicks)
     const badge=opt.share
-      ?`<button class="rc-badge" type="button" data-tick="${i}" aria-pressed="false" aria-label="${tr(`Stop ${i+1} done`,`Stopp ${i+1} klart`)}">${iconFor(s.em,s.course)}<b aria-hidden="true">${i+1}</b>${TICK_SVG}</button>`
+      ?`<button class="rc-badge" type="button" data-tick="${i}" aria-pressed="false" aria-label="${tr(`Stop ${i+1} done`,`Stopp ${i+1} klart`)}">${iconFor(s.em,s.course)}<b aria-hidden="true">${i+1}</b><i class="rc-box" aria-hidden="true"></i>${TICK_SVG}</button>`
       :`<span class="rc-badge" aria-hidden="true">${iconFor(s.em,s.course)}<b>${i+1}</b></span>`;
     return `<li class="rc-stop">
       ${badge}
@@ -3072,8 +3087,6 @@ function cardHTML(d,opt={}){
   const sum=[plural(n,tr('stop','stopp'),tr('stops','stopp'))];
   if(metres)sum.push(routed?(byBike?tr(`${fmtMin(walk)} · ${fmtDist(metres)} by bike`,`${fmtMin(walk)} · ${fmtDist(metres)} med cykel`):tr(`${fmtMin(walk)} · ${fmtDist(metres)} on foot`,`${fmtMin(walk)} · ${fmtDist(metres)} till fots`)):tr(`about ${fmtDist(metres)}`,`ungefär ${fmtDist(metres)}`));
   const hasLine=Array.isArray(d.r)&&d.r.length>=4;
-  const tel=String(oTel||'').replace(/[^\d+]/g,'');
-  const help=tel?`<p class="rc-help">${tr('Lost or running late?','Vilse eller sena?')} <a href="tel:${esc(tel)}">${PHONE_ICON}${oName?tr(`Call ${esc(oName)}`,`Ring ${esc(oName)}`):tr('Call the organizer','Ring arrangören')} · ${esc(oTel)}</a></p>`:'';
   const map=cardMap(stops,d.r,col,byBike);
   return `<article class="rc${map?'':' nomap'}"${n>4?' data-many':''} style="--c:${col};--tint:${tintFor(col,.55)}">
     <header class="rc-top">
@@ -3081,12 +3094,12 @@ function cardHTML(d,opt={}){
       <p class="rc-inv">${tr('Your evening at','Er kväll på')}</p><h1 class="rc-g">${esc(evName)}</h1>
       <p class="rc-meta">${day?`<span class="rc-date">${CAL_ICON}${esc(day)}</span>`:''}<span class="rc-sum">${sum.join(' · ')}</span></p>
       ${map&&metres&&!hasLine?`<p class="rc-crow">${tr('Straight lines, as the crow flies','Raka linjer, fågelvägen')}</p>`:''}
-      ${names.length?`<details class="rc-who"><summary><b>${mx?`<span class="rc-sw" aria-hidden="true"></span>`+tr('For:','För:'):gName?`<span class="rc-sw" aria-hidden="true"></span>`+esc(gName)+':':tr('Together:','Tillsammans:')}</b><span>${names.map(esc).join(', ')}</span></summary></details>`:''}
+      ${names.length>1?`<details class="rc-who"><summary><b>${mx?`<span class="rc-sw" aria-hidden="true"></span>`+tr('For:','För:'):gName?`<span class="rc-sw" aria-hidden="true"></span>`+esc(gName)+':':tr('Together:','Tillsammans:')}</b><span>${names.map(esc).join(', ')}</span></summary></details>`:names.length?`<p class="rc-who rc-one"><b>${mx?`<span class="rc-sw" aria-hidden="true"></span>`+tr('For:','För:'):gName?`<span class="rc-sw" aria-hidden="true"></span>`+esc(gName)+':':tr('Together:','Tillsammans:')}</b><span>${esc(names[0])}</span></p>`:''}
     </header>
     ${map}
     ${items&&opt.share&&n>1?`<p class="rc-hint">${tr('Tick off each course as you go','Bocka av varje rätt när ni är klara')}</p>`:''}
     ${items?`<ol class="rc-stops">${items}</ol>`:`<p class="rc-empty">${oName?tr(`No stops yet. Ask ${esc(oName)} for a new card.`,`Inga stopp än. Be ${esc(oName)} om ett nytt kort.`):tr('No stops yet. Ask the organizer for a new card.','Inga stopp än. Be arrangören om ett nytt kort.')}</p>`}
-    <div class="rc-foot"><div>${help}<p class="rc-bye">${tr('Have a lovely evening!','Ha en härlig kväll!')}</p></div>${qrBlock(opt.qr||'')}</div>
+    <div class="rc-foot"><div><p class="rc-bye">${tr('Have a lovely evening!','Ha en härlig kväll!')}</p></div>${qrBlock(opt.qr||'')}</div>
   </article>`;
 }
 // Preload the map tiles of a card so a print dialog does not open on a blank map (gives up after 6 s).
@@ -3337,7 +3350,6 @@ panel.addEventListener('keydown',e=>{
 }
 panel.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
-  if(d.ct){S.contact[d.ct]=el.value.trim();const pv=$('#ctPreview');if(pv)pv.textContent=ctPreview();return}
   if(d.form){
     ui.form[d.form]=el.value;
     if(ui.form.err&&ui.form.err.at===d.form){delete ui.form.err;el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');document.getElementById('ferr-'+d.form)?.remove()}
@@ -3368,7 +3380,6 @@ panel.addEventListener('change',e=>setTimeout(()=>onChange(e),0));
 function onChange(e){
   const el=e.target,d=el.dataset;
   if(d.form==='kind'){preview.clearLayers();ui.candidates=[];ui.geoMsg='';renderPanel();return}
-  if(d.ct){S.contact[d.ct]=el.value.trim();save();const pv=$('#ctPreview');if(pv)pv.textContent=ctPreview();return}
   if(d.cf==='time')return;
   if(d.cf){const c=courseById(d.id);if(c){c[d.cf]=el.value.trim()||c[d.cf];commit()}}
   else if(d.g){
